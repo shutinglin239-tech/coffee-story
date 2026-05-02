@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>一杯咖啡的秘密</title>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#0a0a0a;overflow:hidden;font-family:'ZCOOL QingKe HuangYou',cursive,sans-serif;}
+
+/* ── 烟花屏 ── */
+#fireworks-screen{position:fixed;inset:0;z-index:10;background:#0a0a0a;display:flex;align-items:center;justify-content:center;transition:opacity 1s;}
+#fireworks-screen.fade-out{opacity:0;pointer-events:none;}
+#fireworks-screen.hidden{display:none!important;}
+#fw-canvas{position:absolute;inset:0;width:100%;height:100%;}
+#open-btn{position:relative;z-index:2;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe066,#f59e0b,#b45309);border:none;cursor:pointer;font-size:1.6rem;font-weight:bold;color:#3d1a00;letter-spacing:3px;box-shadow:0 0 0 0 rgba(245,158,11,0.7);animation:pulse 1.8s infinite;opacity:0;transition:opacity 1s;font-family:'ZCOOL QingKe HuangYou',cursive;}
+#open-btn.show{opacity:1;}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(245,158,11,0.7);}70%{box-shadow:0 0 0 24px rgba(245,158,11,0);}100%{box-shadow:0 0 0 0 rgba(245,158,11,0);}}
+
+/* ── 故事屏 ── */
+#story-screen{position:fixed;inset:0;z-index:5;background:#f5f0e8;display:none;overflow:hidden;}
+#story-screen.active{display:block;}
+
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity 0.5s;background:#f5f0e8;background-image:radial-gradient(circle,#bbb 1px,transparent 1px);background-size:8px 8px;}
+.scene.active{opacity:1;pointer-events:all;}
+
+.manga-panel{background:#fff;border:3px solid #111;box-shadow:5px 5px 0 #111;border-radius:4px;width:100%;max-width:380px;padding:12px;margin-bottom:14px;position:relative;}
+.manga-panel svg{width:100%;height:auto;display:block;}
+
+.bubble{max-width:340px;width:100%;margin-bottom:14px;position:relative;font-size:1.05rem;line-height:1.7;color:#1a0a00;text-align:center;}
+.bubble-round{background:#fff;border:2.5px solid #111;border-radius:50px;padding:14px 22px;box-shadow:3px 3px 0 #111;}
+.bubble-jagged{background:#fff;border:2.5px solid #111;padding:14px 22px;clip-path:polygon(5% 0%,20% 2%,35% 0%,50% 3%,65% 0%,80% 2%,95% 0%,100% 15%,98% 30%,100% 50%,98% 70%,100% 85%,95% 100%,80% 98%,65% 100%,50% 97%,35% 100%,20% 98%,5% 100%,0% 85%,2% 70%,0% 50%,2% 30%,0% 15%);box-shadow:3px 3px 0 #111;}
+
+.next-btn{padding:12px 36px;background:#111;color:#f5f0e8;border:none;border-radius:4px;font-size:1rem;cursor:pointer;font-family:'ZCOOL QingKe HuangYou',cursive;letter-spacing:2px;transition:transform 0.15s,background 0.15s;}
+.next-btn:hover{background:#f59e0b;color:#111;transform:scale(1.05);}
+
+.scene-title{font-size:0.75rem;color:#888;letter-spacing:3px;margin-bottom:8px;text-transform:uppercase;}
+</style>
+</head>
+<body>
+<!-- 烟花屏 -->
+<div id="fireworks-screen">
+  <canvas id="fw-canvas"></canvas>
+  <button id="open-btn">OPEN</button>
+</div>
+
+<!-- 故事屏 -->
+<div id="story-screen">
+
+  <!-- 第1幕 -->
+  <div class="scene active" id="s1">
+    <div class="scene-title">第一幕 · 芝麻开门</div>
+    <div class="manga-panel">
+      <svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg">
+        <!-- 速度线 -->
+        <g stroke="#ddd" stroke-width="0.8" opacity="0.6">
+          <line x1="180" y1="110" x2="0" y2="0"/><line x1="180" y1="110" x2="60" y2="0"/>
+          <line x1="180" y1="110" x2="120" y2="0"/><line x1="180" y1="110" x2="180" y2="0"/>
+          <line x1="180" y1="110" x2="240" y2="0"/><line x1="180" y1="110" x2="300" y2="0"/>
+          <line x1="180" y1="110" x2="360" y2="0"/><line x1="180" y1="110" x2="360" y2="55"/>
+          <line x1="180" y1="110" x2="360" y2="110"/><line x1="180" y1="110" x2="360" y2="165"/>
+          <line x1="180" y1="110" x2="360" y2="220"/><line x1="180" y1="110" x2="300" y2="220"/>
+          <line x1="180" y1="110" x2="240" y2="220"/><line x1="180" y1="110" x2="180" y2="220"/>
+          <line x1="180" y1="110" x2="120" y2="220"/><line x1="180" y1="110" x2="60" y2="220"/>
+          <line x1="180" y1="110" x2="0" y2="220"/><line x1="180" y1="110" x2="0" y2="165"/>
+          <line x1="180" y1="110" x2="0" y2="110"/><line x1="180" y1="110" x2="0" y2="55"/>
+        </g>
+        <!-- 洞穴 -->
+        <ellipse cx="180" cy="180" rx="90" ry="50" fill="#222"/>
+        <ellipse cx="180" cy="175" rx="75" ry="40" fill="#111"/>
+        <!-- 洞穴顶部岩石 -->
+        <path d="M90 180 Q110 140 130 155 Q150 130 170 145 Q190 125 210 145 Q230 135 250 155 Q270 140 270 180Z" fill="#444" stroke="#111" stroke-width="2"/>
+        <!-- 芝麻开门文字 -->
+        <text x="180" y="30" text-anchor="middle" font-size="18" font-family="serif" fill="#111" font-weight="bold">芝麻开门！</text>
+        <!-- 咖啡杯角色 -->
+        <g transform="translate(155,95)">
+          <!-- 杯身 -->
+          <rect x="0" y="20" width="50" height="40" rx="6" fill="#fff" stroke="#111" stroke-width="2.5"/>
+          <!-- 杯口 -->
+          <ellipse cx="25" cy="20" rx="25" ry="8" fill="#e8d5b0" stroke="#111" stroke-width="2"/>
+          <!-- 把手 -->
+          <path d="M50 30 Q68 30 68 45 Q68 60 50 60" fill="none" stroke="#111" stroke-width="2.5"/>
+          <!-- 眼睛 -->
+          <circle cx="16" cy="38" r="4" fill="#111"/>
+          <circle cx="34" cy="38" r="4" fill="#111"/>
+          <circle cx="17" cy="37" r="1.5" fill="#fff"/>
+          <circle cx="35" cy="37" r="1.5" fill="#fff"/>
+          <!-- 嘴巴 -->
+          <path d="M16 50 Q25 57 34 50" fill="none" stroke="#111" stroke-width="2"/>
+          <!-- 蒸汽 -->
+          <path d="M15 18 Q18 10 15 4" fill="none" stroke="#888" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M25 16 Q28 8 25 2" fill="none" stroke="#888" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M35 18 Q38 10 35 4" fill="none" stroke="#888" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- 腿 -->
+          <line x1="15" y1="60" x2="10" y2="78" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="35" y1="60" x2="40" y2="78" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- 手臂 -->
+          <line x1="0" y1="35" x2="-12" y2="28" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+        <!-- 星星 -->
+        <text x="120" y="90" font-size="14" fill="#f59e0b">★</text>
+        <text x="240" y="85" font-size="12" fill="#f59e0b">✦</text>
+        <text x="260" y="105" font-size="10" fill="#f59e0b">★</text>
+      </svg>
+    </div>
+    <div class="bubble bubble-jagged">我……是一杯有秘密的咖啡。<br>芝麻开门！跟我来！</div>
+    <button class="next-btn" onclick="goScene(2)">下一幕 →</button>
+  </div>
+
+  <!-- 第2幕 -->
+  <div class="scene" id="s2">
+    <div class="scene-title">第二幕 · 四十大盗的胆识</div>
+    <div class="manga-panel">
+      <svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg">
+        <!-- 暗色背景 -->
+        <rect width="360" height="220" fill="#111"/>
+        <!-- 月亮 -->
+        <circle cx="300" cy="35" r="28" fill="#f5e6a0" opacity="0.9"/>
+        <circle cx="312" cy="28" r="22" fill="#111"/>
+        <!-- 强盗剪影群 -->
+        <g fill="#000" opacity="0.85">
+          <!-- 马+骑手 重复 -->
+          <ellipse cx="30" cy="185" rx="22" ry="10" fill="#222"/>
+          <rect x="18" y="165" width="24" height="22" rx="3" fill="#222"/>
+          <circle cx="30" cy="158" r="9" fill="#222"/>
+          <rect x="26" y="149" width="8" height="12" rx="2" fill="#222"/>
+
+          <ellipse cx="80" cy="188" rx="22" ry="10" fill="#222"/>
+          <rect x="68" y="168" width="24" height="22" rx="3" fill="#222"/>
+          <circle cx="80" cy="161" r="9" fill="#222"/>
+          <rect x="76" y="152" width="8" height="12" rx="2" fill="#222"/>
+
+          <ellipse cx="130" cy="186" rx="22" ry="10" fill="#222"/>
+          <rect x="118" y="166" width="24" height="22" rx="3" fill="#222"/>
+          <circle cx="130" cy="159" r="9" fill="#222"/>
+          <rect x="126" y="150" width="8" height="12" rx="2" fill="#222"/>
+
+          <ellipse cx="290" cy="187" rx="22" ry="10" fill="#222"/>
+          <rect x="278" y="167" width="24" height="22" rx="3" fill="#222"/>
+          <circle cx="290" cy="160" r="9" fill="#222"/>
+          <rect x="286" y="151" width="8" height="12" rx="2" fill="#222"/>
+
+          <ellipse cx="335" cy="185" rx="22" ry="10" fill="#222"/>
+          <rect x="323" y="165" width="24" height="22" rx="3" fill="#222"/>
+          <circle cx="335" cy="158" r="9" fill="#222"/>
+          <rect x="331" y="149" width="8" height="12" rx="2" fill="#222"/>
+        </g>
+        <!-- 咖啡杯 中央英雄 -->
+        <g transform="translate(152,70)">
+          <rect x="0" y="20" width="56" height="46" rx="7" fill="#3d1a00" stroke="#f59e0b" stroke-width="2.5"/>
+          <ellipse cx="28" cy="20" rx="28" ry="9" fill="#5c2a00" stroke="#f59e0b" stroke-width="2"/>
+          <path d="M56 32 Q76 32 76 50 Q76 68 56 68" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
+          <circle cx="18" cy="42" r="5" fill="#f59e0b"/>
+          <circle cx="38" cy="42" r="5" fill="#f59e0b"/>
+          <circle cx="19" cy="41" r="2" fill="#3d1a00"/>
+          <circle cx="39" cy="41" r="2" fill="#3d1a00"/>
+          <path d="M18 56 Q28 64 38 56" fill="none" stroke="#f59e0b" stroke-width="2"/>
+          <line x1="0" y1="38" x2="-14" y2="30" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="0" y1="50" x2="-14" y2="58" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="14" y1="66" x2="8" y2="86" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="42" y1="66" x2="48" y2="86" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+        <!-- 光芒 -->
+        <g stroke="#f59e0b" stroke-width="1" opacity="0.5">
+          <line x1="180" y1="110" x2="180" y2="60"/><line x1="180" y1="110" x2="220" y2="70"/>
+          <line x1="180" y1="110" x2="140" y2="70"/><line x1="180" y1="110" x2="230" y2="100"/>
+          <line x1="180" y1="110" x2="130" y2="100"/>
+        </g>
+        <text x="180" y="210" text-anchor="middle" font-size="11" fill="#f59e0b" font-family="serif">× 40 盗 ×</text>
+      </svg>
+    </div>
+    <div class="bubble bubble-round">这是四十大盗的胆识——<br>我的灵魂，<strong>浓缩咖啡</strong>，<br>黑暗而浓烈！</div>
+    <button class="next-btn" onclick="goScene(3)">下一幕 →</button>
+  </div>
+
+  <!-- 第3幕 -->
+  <div class="scene" id="s3">
+    <div class="scene-title">第三幕 · 阿里巴巴的善良</div>
+    <div class="manga-panel">
+      <svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg">
+        <!-- 柔和背景 -->
+        <rect width="360" height="220" fill="#f0f8ff"/>
+        <!-- 云朵们 -->
+        <g fill="#fff" stroke="#bbb" stroke-width="1.5">
+          <ellipse cx="60" cy="60" rx="50" ry="30"/>
+          <ellipse cx="40" cy="65" rx="35" ry="25"/>
+          <ellipse cx="85" cy="65" rx="35" ry="25"/>
+
+          <ellipse cx="290" cy="55" rx="50" ry="30"/>
+          <ellipse cx="270" cy="60" rx="35" ry="25"/>
+          <ellipse cx="315" cy="60" rx="35" ry="25"/>
+
+          <ellipse cx="180" cy="30" rx="60" ry="28"/>
+          <ellipse cx="155" cy="38" rx="40" ry="22"/>
+          <ellipse cx="205" cy="38" rx="40" ry="22"/>
+        </g>
+        <!-- 柔和光线 -->
+        <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff9e6" stop-opacity="0.8"/>
+          <stop offset="100%" stop-color="#f0f8ff" stop-opacity="0"/>
+        </radialGradient>
+        <ellipse cx="180" cy="130" rx="120" ry="80" fill="url(#glow)"/>
+        <!-- 咖啡杯 温柔版 -->
+        <g transform="translate(150,90)">
+          <rect x="0" y="20" width="60" height="48" rx="10" fill="#fff" stroke="#aaa" stroke-width="2"/>
+          <ellipse cx="30" cy="20" rx="30" ry="10" fill="#f5e6c8" stroke="#aaa" stroke-width="2"/>
+          <path d="M60 32 Q80 32 80 50 Q80 68 60 68" fill="none" stroke="#aaa" stroke-width="2"/>
+          <!-- 奶泡波浪 -->
+          <path d="M5 20 Q15 12 25 20 Q35 12 45 20 Q55 12 60 20" fill="none" stroke="#fff" stroke-width="2.5"/>
+          <!-- 眼睛 温柔 -->
+          <path d="M14 40 Q18 36 22 40" fill="none" stroke="#888" stroke-width="2" stroke-linecap="round"/>
+          <path d="M34 40 Q38 36 42 40" fill="none" stroke="#888" stroke-width="2" stroke-linecap="round"/>
+          <!-- 微笑 -->
+          <path d="M18 54 Q30 63 42 54" fill="none" stroke="#888" stroke-width="2"/>
+          <!-- 腮红 -->
+          <ellipse cx="12" cy="50" rx="6" ry="4" fill="#ffb3b3" opacity="0.5"/>
+          <ellipse cx="48" cy="50" rx="6" ry="4" fill="#ffb3b3" opacity="0.5"/>
+          <!-- 手臂张开 -->
+          <line x1="0" y1="40" x2="-18" y2="30" stroke="#aaa" stroke-width="2" stroke-linecap="round"/>
+          <line x1="60" y1="40" x2="78" y2="30" stroke="#aaa" stroke-width="2" stroke-linecap="round"/>
+          <line x1="15" y1="68" x2="10" y2="88" stroke="#aaa" stroke-width="2" stroke-linecap="round"/>
+          <line x1="45" y1="68" x2="50" y2="88" stroke="#aaa" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        <!-- 爱心 -->
+        <text x="100" y="100" font-size="18" fill="#ffb3b3">♡</text>
+        <text x="250" y="95" font-size="14" fill="#ffb3b3">♡</text>
+        <text x="180" y="200" text-anchor="middle" font-size="11" fill="#aaa" font-family="serif">牛奶 · 温柔 · 包容</text>
+      </svg>
+    </div>
+    <div class="bubble bubble-round">阿里巴巴的善良，<br>如<strong>牛奶</strong>般柔软，<br>将一切温柔包裹……♡</div>
+    <button class="next-btn" onclick="goScene(4)">下一幕 →</button>
+  </div>
+
+  <!-- 第4幕 -->
+  <div class="scene" id="s4">
+    <div class="scene-title">第四幕 · 山洞里的黄金</div>
+    <div class="manga-panel">
+      <svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg">
+        <rect width="360" height="220" fill="#1a1200"/>
+        <!-- 宝箱 -->
+        <rect x="240" y="130" width="90" height="65" rx="6" fill="#8B6914" stroke="#f59e0b" stroke-width="2.5"/>
+        <rect x="240" y="130" width="90" height="20" rx="4" fill="#a07820" stroke="#f59e0b" stroke-width="2"/>
+        <rect x="275" y="138" width="20" height="14" rx="3" fill="#f59e0b"/>
+        <!-- 金币雨 -->
+        <g fill="#f59e0b" stroke="#b45309" stroke-width="1">
+          <ellipse cx="60" cy="40" rx="12" ry="8" transform="rotate(-20,60,40)"/>
+          <ellipse cx="110" cy="20" rx="12" ry="8" transform="rotate(10,110,20)"/>
+          <ellipse cx="160" cy="50" rx="12" ry="8" transform="rotate(-5,160,50)"/>
+          <ellipse cx="200" cy="25" rx="12" ry="8" transform="rotate(15,200,25)"/>
+          <ellipse cx="250" cy="45" rx="12" ry="8" transform="rotate(-10,250,45)"/>
+          <ellipse cx="310" cy="30" rx="12" ry="8" transform="rotate(5,310,30)"/>
+          <ellipse cx="80" cy="90" rx="10" ry="7" transform="rotate(-15,80,90)"/>
+          <ellipse cx="220" cy="80" rx="10" ry="7" transform="rotate(20,220,80)"/>
+          <ellipse cx="340" cy="75" rx="10" ry="7" transform="rotate(-8,340,75)"/>
+        </g>
+        <!-- 金币上的符号 -->
+        <text x="57" y="44" text-anchor="middle" font-size="9" fill="#b45309">$</text>
+        <text x="107" y="24" text-anchor="middle" font-size="9" fill="#b45309">$</text>
+        <text x="157" y="54" text-anchor="middle" font-size="9" fill="#b45309">$</text>
+        <!-- 咖啡杯 张开双臂接金币 -->
+        <g transform="translate(100,100)">
+          <rect x="0" y="20" width="56" height="44" rx="8" fill="#3d1a00" stroke="#f59e0b" stroke-width="2.5"/>
+          <ellipse cx="28" cy="20" rx="28" ry="9" fill="#5c2a00" stroke="#f59e0b" stroke-width="2"/>
+          <path d="M56 30 Q74 30 74 48 Q74 66 56 64" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
+          <circle cx="17" cy="40" r="5" fill="#f59e0b"/>
+          <circle cx="37" cy="40" r="5" fill="#f59e0b"/>
+          <circle cx="18" cy="39" r="2" fill="#3d1a00"/>
+          <circle cx="38" cy="39" r="2" fill="#3d1a00"/>
+          <!-- 惊喜表情 -->
+          <ellipse cx="28" cy="54" rx="8" ry="6" fill="#f59e0b"/>
+          <!-- 双臂大张 -->
+          <line x1="0" y1="35" x2="-22" y2="20" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+          <line x1="56" y1="35" x2="78" y2="20" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+          <line x1="14" y1="64" x2="8" y2="84" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="42" y1="64" x2="48" y2="84" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+        <!-- 光芒从宝箱射出 -->
+        <g stroke="#f59e0b" stroke-width="1.5" opacity="0.6">
+          <line x1="285" y1="130" x2="260" y2="100"/><line x1="285" y1="130" x2="285" y2="95"/>
+          <line x1="285" y1="130" x2="310" y2="100"/><line x1="285" y1="130" x2="320" y2="115"/>
+          <line x1="285" y1="130" x2="250" y2="115"/>
+        </g>
+        <text x="180" y="210" text-anchor="middle" font-size="11" fill="#f59e0b" font-family="serif">焦糖 · 黄金 · 甜蜜秘密</text>
+      </svg>
+    </div>
+    <div class="bubble bubble-jagged">山洞里的黄金！<br><strong>焦糖</strong>的甜蜜，<br>是只有你才能发现的秘密！</div>
+    <button class="next-btn" onclick="goScene(5)">下一幕 →</button>
+  </div>
+
+  <!-- 第5幕 -->
+  <div class="scene" id="s5">
+    <div class="scene-title">第五幕 · 干杯！</div>
+    <div class="manga-panel">
+      <svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg">
+        <!-- 背景渐变 -->
+        <defs>
+          <radialGradient id="bg5" cx="50%" cy="50%" r="60%">
+            <stop offset="0%" stop-color="#fff9e6"/>
+            <stop offset="100%" stop-color="#f5f0e8"/>
+          </radialGradient>
+        </defs>
+        <rect width="360" height="220" fill="url(#bg5)"/>
+        <!-- 放射光芒 -->
+        <g stroke="#f59e0b" stroke-width="2" opacity="0.3">
+          <line x1="180" y1="110" x2="0" y2="0"/><line x1="180" y1="110" x2="90" y2="0"/>
+          <line x1="180" y1="110" x2="180" y2="0"/><line x1="180" y1="110" x2="270" y2="0"/>
+          <line x1="180" y1="110" x2="360" y2="0"/><line x1="180" y1="110" x2="360" y2="110"/>
+          <line x1="180" y1="110" x2="360" y2="220"/><line x1="180" y1="110" x2="180" y2="220"/>
+          <line x1="180" y1="110" x2="0" y2="220"/><line x1="180" y1="110" x2="0" y2="110"/>
+        </g>
+        <!-- 大咖啡杯 特写 -->
+        <g transform="translate(110,40)">
+          <!-- 杯身大 -->
+          <rect x="0" y="30" width="80" height="70" rx="12" fill="#fff" stroke="#111" stroke-width="3"/>
+          <ellipse cx="40" cy="30" rx="40" ry="13" fill="#e8d5b0" stroke="#111" stroke-width="2.5"/>
+          <!-- 把手 -->
+          <path d="M80 45 Q108 45 108 65 Q108 85 80 85" fill="none" stroke="#111" stroke-width="3"/>
+          <!-- 奶泡 -->
+          <path d="M8 30 Q20 18 32 30 Q44 18 56 30 Q68 18 75 30" fill="none" stroke="#c8a96e" stroke-width="2.5"/>
+          <!-- 大眼睛 -->
+          <circle cx="25" cy="58" r="9" fill="#111"/>
+          <circle cx="55" cy="58" r="9" fill="#111"/>
+          <circle cx="27" cy="55" r="3.5" fill="#fff"/>
+          <circle cx="57" cy="55" r="3.5" fill="#fff"/>
+          <!-- 大笑 -->
+          <path d="M22 78 Q40 92 58 78" fill="none" stroke="#111" stroke-width="3"/>
+          <!-- 腮红 -->
+          <ellipse cx="14" cy="70" rx="8" ry="5" fill="#ffb3b3" opacity="0.6"/>
+          <ellipse cx="66" cy="70" rx="8" ry="5" fill="#ffb3b3" opacity="0.6"/>
+          <!-- 手臂举起 -->
+          <line x1="0" y1="55" x2="-20" y2="30" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+          <line x1="80" y1="55" x2="100" y2="30" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+          <!-- 腿 -->
+          <line x1="25" y1="100" x2="18" y2="125" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+          <line x1="55" y1="100" x2="62" y2="125" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+          <!-- 蒸汽大 -->
+          <path d="M25 28 Q30 16 25 6" fill="none" stroke="#aaa" stroke-width="2" stroke-linecap="round"/>
+          <path d="M40 25 Q45 13 40 3" fill="none" stroke="#aaa" stroke-width="2" stroke-linecap="round"/>
+          <path d="M55 28 Q60 16 55 6" fill="none" stroke="#aaa" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        <!-- 星星装饰 -->
+        <text x="50" y="60" font-size="22" fill="#f59e0b">★</text>
+        <text x="290" y="55" font-size="18" fill="#f59e0b">✦</text>
+        <text x="40" y="160" font-size="16" fill="#f59e0b">✨</text>
+        <text x="300" y="155" font-size="20" fill="#f59e0b">★</text>
+        <text x="160" y="210" font-size="14" fill="#f59e0b">✦</text>
+        <text x="200" y="210" font-size="14" fill="#f59e0b">✦</text>
+        <!-- 彩带 -->
+        <path d="M0 180 Q30 160 60 180 Q90 200 120 180" fill="none" stroke="#f472b6" stroke-width="2" opacity="0.6"/>
+        <path d="M240 175 Q270 155 300 175 Q330 195 360 175" fill="none" stroke="#60a5fa" stroke-width="2" opacity="0.6"/>
+      </svg>
+    </div>
+    <div class="bubble bubble-round" style="font-size:1.1rem;">现在，你就是那个<br>发现宝藏的人。<br><strong>举杯——干杯！☕✨</strong></div>
+    <button class="next-btn" style="background:#f59e0b;color:#111;" onclick="restart()">☕ 再来一杯</button>
+  </div>
+
+</div><!-- end story-screen -->
+
+<script>
+// ── 烟花系统 ──────────────────────────────────────────────────
+const canvas = document.getElementById('fw-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [], rockets = [], done = false;
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const COLORS = ['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#f72585','#b5e48c','#ffb347','#a78bfa','#60a5fa','#f472b6'];
+
+function Rocket() {
+  this.x = W * (0.2 + Math.random() * 0.6);
+  this.y = H;
+  this.vy = -(12 + Math.random() * 8);
+  this.vx = (Math.random() - 0.5) * 3;
+  this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+  this.exploded = false;
+  this.targetY = H * (0.15 + Math.random() * 0.45);
+  this.trail = [];
+}
+
+function explode(x, y, color) {
+  const count = 80 + Math.floor(Math.random() * 60);
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2;
+    const speed = 2 + Math.random() * 5;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      alpha: 1,
+      color: Math.random() > 0.3 ? color : COLORS[Math.floor(Math.random()*COLORS.length)],
+      size: 2 + Math.random() * 2,
+      gravity: 0.08
+    });
+  }
+}
+
+let lastRocket = 0;
+let startTime = null;
+let showBtnTimeout = null;
+
+function fwLoop(ts) {
+  if (!startTime) startTime = ts;
+  const elapsed = ts - startTime;
+
+  ctx.fillStyle = 'rgba(10,10,10,0.18)';
+  ctx.fillRect(0, 0, W, H);
+
+  // 发射新火箭
+  if (elapsed < 3800 && ts - lastRocket > 400 + Math.random() * 300) {
+    rockets.push(new Rocket());
+    lastRocket = ts;
+  }
+
+  // 更新火箭
+  rockets = rockets.filter(r => {
+    r.trail.push({x: r.x, y: r.y});
+    if (r.trail.length > 8) r.trail.shift();
+    r.x += r.vx; r.y += r.vy; r.vy += 0.18;
+    // 尾迹
+    r.trail.forEach((p, i) => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 1.5, 0, Math.PI*2);
+      ctx.fillStyle = r.color;
+      ctx.globalAlpha = i / r.trail.length * 0.6;
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, 3, 0, Math.PI*2);
+    ctx.fillStyle = r.color;
+    ctx.fill();
+    if (r.y <= r.targetY && !r.exploded) {
+      r.exploded = true;
+      explode(r.x, r.y, r.color);
+      return false;
+    }
+    return r.y > 0;
+  });
+
+  // 更新粒子
+  particles = particles.filter(p => {
+    p.x += p.vx; p.y += p.vy; p.vy += p.gravity;
+    p.vx *= 0.98; p.alpha -= 0.016;
+    ctx.globalAlpha = Math.max(0, p.alpha);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+    return p.alpha > 0;
+  });
+  ctx.globalAlpha = 1;
+
+  if (elapsed > 4200 && particles.length < 10 && !done) {
+    done = true;
+    // 直接清空 canvas，显示 OPEN 按钮
+    ctx.clearRect(0, 0, W, H);
+    const screen = document.getElementById('fireworks-screen');
+    // 把背景改透明，让按钮浮在黑色上
+    screen.style.background = 'transparent';
+    const btn = document.getElementById('open-btn');
+    btn.classList.add('show');
+    return; // 停止动画循环
+  }
+
+  requestAnimationFrame(fwLoop);
+}
+requestAnimationFrame(fwLoop);
+
+// ── OPEN 按钮 ──────────────────────────────────────────────────
+document.getElementById('open-btn').addEventListener('click', () => {
+  document.getElementById('fireworks-screen').style.display = 'none';
+  document.getElementById('story-screen').classList.add('active');
+});
+
+// ── 场景切换 ──────────────────────────────────────────────────
+function goScene(n) {
+  document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+  const next = document.getElementById('s' + n);
+  if (next) {
+    next.classList.add('active');
+    next.style.animation = 'none';
+    next.offsetHeight; // reflow
+    next.style.animation = 'fadeIn 0.5s ease';
+  }
+}
+
+function restart() {
+  goScene(1);
+  done = false;
+  startTime = null;
+  lastRocket = 0;
+  particles = [];
+  rockets = [];
+  document.getElementById('story-screen').classList.remove('active');
+  const btn = document.getElementById('open-btn');
+  btn.classList.remove('show');
+  btn.style.display = '';
+  btn.style.opacity = '0';
+  btn.style.pointerEvents = '';
+  btn.style.position = '';
+  btn.style.top = '';
+  btn.style.left = '';
+  btn.style.transform = '';
+  btn.style.zIndex = '';
+  const screen = document.getElementById('fireworks-screen');
+  screen.classList.remove('fade-out');
+  screen.classList.remove('hidden');
+  screen.style.opacity = '1';
+  requestAnimationFrame(fwLoop);
+}
+</script>
+<style>
+@keyframes fadeIn { from{opacity:0;transform:translateY(16px);} to{opacity:1;transform:translateY(0);} }
+</style>
+</body>
+</html>

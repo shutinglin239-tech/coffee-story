@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>咖啡故事 · 二维码</title>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #f5f0e8;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'ZCOOL QingKe HuangYou', cursive, sans-serif;
+    background-image: radial-gradient(circle, #ccc 1px, transparent 1px);
+    background-size: 10px 10px;
+  }
+  .card {
+    background: #fff;
+    border: 3px solid #111;
+    box-shadow: 6px 6px 0 #111;
+    border-radius: 8px;
+    padding: 36px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    max-width: 340px;
+    width: 90%;
+  }
+  .logo { font-size: 3rem; line-height: 1; }
+  .title {
+    font-size: 1.5rem;
+    color: #111;
+    letter-spacing: 3px;
+    text-align: center;
+  }
+  .subtitle {
+    font-size: 0.9rem;
+    color: #888;
+    letter-spacing: 2px;
+    text-align: center;
+  }
+  #qrcode {
+    border: 2px solid #eee;
+    padding: 10px;
+    border-radius: 4px;
+    background: #fff;
+  }
+  #qrcode img, #qrcode canvas { display: block; }
+  .hint {
+    font-size: 0.82rem;
+    color: #aaa;
+    text-align: center;
+    line-height: 1.8;
+    letter-spacing: 1px;
+  }
+  .divider {
+    width: 60px;
+    height: 2px;
+    background: #f59e0b;
+    border-radius: 2px;
+  }
+  @media print {
+    body { background: #fff; background-image: none; }
+    .hint.no-print { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">☕</div>
+  <div class="title">一杯咖啡的秘密</div>
+  <div class="divider"></div>
+  <div id="qrcode"></div>
+  <div class="subtitle">扫码 · 解锁故事</div>
+  <div class="hint no-print">
+    微信扫一扫<br>
+    发现属于你的宝藏咖啡
+  </div>
+</div>
+
+<script>
+  // 生成指向 coffee_story.html 的二维码
+  // 使用绝对文件路径，确保微信内置浏览器可访问
+  // 注意：微信扫码需要 http/https 链接，本地测试用相对路径
+  const url = 'https://shutinglin239-tech.github.io/coffee-story/coffee_story.html';
+
+  new QRCode(document.getElementById('qrcode'), {
+    text: url,
+    width: 200,
+    height: 200,
+    colorDark: '#111111',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.H
+  });
+</script>
+</body>
+</html>
